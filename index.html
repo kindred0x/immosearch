@@ -6,7 +6,7 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f6f7f3;color:#193a34;font:15px system-ui}main,header{width:min(1180px,92%);margin:auto}header,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 header{padding:24px 0;border-bottom:1px solid #dce1db}b{font-size:22px;letter-spacing:-1px}b span{color:#098563}small,#status{color:#587069}h1{font:normal clamp(34px,5vw,56px) Georgia;letter-spacing:-.04em;margin:36px 0 24px}
-form,article{background:white;border:1px solid #dde4de;border-radius:18px;overflow:hidden}form{display:flex;gap:12px;padding:20px;align-items:end;flex-wrap:wrap}label{flex:1 1 120px;font-size:13px;font-weight:600}label:nth-child(2){flex-grow:1.6}input,select,button{font:inherit;font-weight:500;color:inherit;background:white;border:1px solid #ccd8d3;border-radius:9px;padding:12px;min-height:45px}label>*{display:block;width:100%;margin-top:7px;font-size:15px}button{background:#08694f;color:white;cursor:pointer;padding-inline:22px;border:none}button:hover{background:#154338}button:disabled{opacity:.55}#status{margin:15px 0;font-size:13px}a{color:inherit}#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr));gap:22px}article a{display:block;text-decoration:none}article:hover{box-shadow:0 6px 24px #153d3015}img{width:100%;height:218px;object-fit:cover;display:block;background:#e4ebe6}.details{padding:18px}.details strong{font-size:23px}.details p{margin:10px 0 0}.details small{display:block;margin-top:8px}#more{display:block;margin:28px auto}[hidden]{display:none!important}footer{margin:40px 0;color:#587069;font-size:13px}.row{margin:26px 0 18px}h2{margin:0;font-size:21px}@media(max-width:600px){form{padding:14px;gap:10px}label{flex-basis:42%}form button{width:100%}}
+form,article{background:white;border:1px solid #dde4de;border-radius:18px;overflow:hidden}form{display:flex;gap:12px;padding:20px;align-items:end;flex-wrap:wrap}label{flex:1 1 120px;font-size:13px;font-weight:600}label:nth-child(2){flex-grow:1.6}.wide{flex:1 1 100%}input,select,button{font:inherit;font-weight:500;color:inherit;background:white;border:1px solid #ccd8d3;border-radius:9px;padding:12px;min-height:45px}label>*{display:block;width:100%;margin-top:7px;font-size:15px}button{background:#08694f;color:white;cursor:pointer;padding-inline:22px;border:none}button:hover{background:#154338}button:disabled{opacity:.55}#status{margin:15px 0;font-size:13px}a{color:inherit}#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr));gap:22px}article a{display:block;text-decoration:none}article:hover{box-shadow:0 6px 24px #153d3015}img{width:100%;height:218px;object-fit:cover;display:block;background:#e4ebe6}.details{padding:18px}.details strong{font-size:23px}.details p{margin:10px 0 0}.details small{display:block;margin-top:8px}#more{display:block;margin:28px auto}[hidden]{display:none!important}footer{margin:40px 0;color:#587069;font-size:13px}.row{margin:26px 0 18px}h2{margin:0;font-size:21px}@media(max-width:600px){form{padding:14px;gap:10px}label{flex-basis:42%}form button{width:100%}}
 .badge{display:inline-block;background:#e5f3e8;border-radius:6px;color:#166041;font-size:13px;font-weight:600;padding:6px 9px;margin-top:12px}.summary{font-size:14px;line-height:1.55;color:#425b52}.extra{margin:0 18px 18px;font-size:13px;text-decoration:underline}#intro{margin:-8px 0 25px;color:#587069}#family{margin-bottom:10px}#family select{max-width:100%}#status{line-height:1.6}#grid{padding-bottom:32px}
 summary{cursor:pointer;color:#08694f;font-weight:600}details li{margin:10px 0}details{line-height:1.55;font-size:14px}#local{background:#fff;border:1px solid #dce1db;border-radius:14px;padding:16px;margin-bottom:16px}#local .row{margin:0 0 10px}#local select{max-width:100%;flex:auto}#local details{margin-top:12px}#external{display:flex;flex-wrap:wrap;gap:14px}#import{max-width:100%}.orange{background:#c34808;color:white;text-decoration:none;padding:12px 15px;border-radius:9px;font-weight:600}</style>
 <header><b>Immo<span>Search</span></b><small>France · Recherche immobilière</small></header>
@@ -15,6 +15,7 @@ summary{cursor:pointer;color:#08694f;font-weight:600}details li{margin:10px 0}de
 <p id="intro">Valréas et ses alentours · Locations dans un rayon de 30 km à vol d’oiseau entre centres de communes.</p>
 <form id="search">
 <label>Projet<select id="mode"><option value="vente">Acheter</option><option value="location" selected>Louer</option></select></label>
+<label class="wide">Rechercher dans les annonces<input id="q" type="search" placeholder="Ex. piscine, Grignan, chambre en bas" aria-label="Mots-clés"></label>
 <label>Commune<input id="city" required value="Valréas" maxlength="80" placeholder="Ex. Nantes"></label>
 <label>Type de bien<select id="kind"><option value="">Tous</option><option>Appartement</option><option selected>Maison</option><option>Terrain</option><option>Chambre</option><option>Parking</option></select></label>
 <label>Budget max. (€)<input type="number" min="1" id="budget" placeholder="Sans limite"></label>
@@ -158,12 +159,17 @@ $('portal').onchange=render
 
 function render(){
  const kind=$('kind').value
+ const words=normalize($('q').value).split(' ').filter(Boolean)
  const matches=listings.filter(x=>{
   if(family && $('town').value && x.place!==$('town').value)return false
   if(family && $('portal').value && x.source!==$('portal').value && !x.other.some(o=>o.source===$('portal').value))return false
   if(family && $('focus').value==='best' && !x.match)return false
   if(family && $('focus').value==='check' && !(x.score>=75&&x.score<96))return false
   const type=family?'Maison':/villa|maison|pavillon/i.test(x.kind)?'Maison':/studio|appartement/i.test(x.kind)?'Appartement':/parking|garage/i.test(x.kind)?'Parking':x.kind
+  if(words.length){
+   const hay=normalize([x.place,x.kind,x.tag,x.note,x.source,x.text,x.price,x.area&&x.area+' m2',x.rooms&&x.rooms+' pieces',...(x.other||[]).map(o=>o.source)].filter(Boolean).join(' '))
+   if(!words.every(w=>hay.includes(w)))return false
+  }
   return (!kind||type.startsWith(kind))&&(!$('budget').value||x.price<=+$('budget').value)&&x.area>=+$('area').value&&x.rooms>=+$('rooms').value
  })
  const sort=$('sort').value
@@ -239,7 +245,7 @@ async function load(reset){
 }
 $('search').onsubmit=e=>{e.preventDefault();load(true)}
 $('more').onclick=()=>load(false)
-for(const id of ['focus','area','rooms','budget','sort'])$(id).oninput=render
+for(const id of ['q','focus','area','rooms','budget','sort'])$(id).oninput=render
 $('kind').onchange=()=>{if(!$('go').disabled)$('search').requestSubmit()}
 $('mode').onchange=()=>{$('budget').value='';$('search').requestSubmit()}
 load(true)

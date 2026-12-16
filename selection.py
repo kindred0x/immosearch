@@ -83,6 +83,7 @@ def selection():
             x['score'],x['tag'],x['note']=note or (score,' · '.join(tags) or 'À vérifier','Indices relevés automatiquement. Vérifier le plan et les extérieurs dans l’annonce.')
             x['match']=x['score']>=96 or (note is None and garden and levels)
             x['other']=[]
+            x['text']=' '.join(text.split())[:1500]
             groups[key]=x
     coverage=[dict(name=n,distance=d,code=c[0],checked=[r['source'] for r in data['results'] if n in r.get('checked',[])]) for d,n,c in towns]
     return dict(incomplete={r['source']:len(r['errors']) for r in data['results'] if r['errors']},towns=coverage,sources=[r['source'] for r in data['results'] if r['items']],date=data['date'],items=sorted(groups.values(),key=lambda x:-x['score']),
