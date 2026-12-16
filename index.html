@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ImmoSearch · France</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f7f3;color:#193a34;font:15px system-ui}main,header{width:min(1180px,92%);margin:auto}header,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{padding:24px 0;border-bottom:1px solid #dce1db}b{font-size:22px;letter-spacing:-1px}b span{color:#098563}small,#status{color:#587069}h1{font:normal clamp(34px,5vw,56px) Georgia;letter-spacing:-.04em;margin:36px 0 24px}
+form,article{background:white;border:1px solid #dde4de;border-radius:18px;overflow:hidden}form{display:flex;gap:12px;padding:20px;align-items:end;flex-wrap:wrap}label{flex:1 1 120px;font-size:13px;font-weight:600}label:nth-child(2){flex-grow:1.6}input,select,button{font:inherit;font-weight:500;color:inherit;background:white;border:1px solid #ccd8d3;border-radius:9px;padding:12px;min-height:45px}label>*{display:block;width:100%;margin-top:7px;font-size:15px}button{background:#08694f;color:white;cursor:pointer;padding-inline:22px;border:none}button:hover{background:#154338}button:disabled{opacity:.55}#status{margin:15px 0;font-size:13px}a{color:inherit}#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr));gap:22px}article a{display:block;text-decoration:none}article:hover{box-shadow:0 6px 24px #153d3015}img{width:100%;height:218px;object-fit:cover;display:block;background:#e4ebe6}.details{padding:18px}.details strong{font-size:23px}.details p{margin:10px 0 0}.details small{display:block;margin-top:8px}#more{display:block;margin:28px auto}[hidden]{display:none!important}footer{margin:40px 0;color:#587069;font-size:13px}.row{margin:26px 0 18px}h2{margin:0;font-size:21px}@media(max-width:600px){form{padding:14px;gap:10px}label{flex-basis:42%}form button{width:100%}}
+.badge{display:inline-block;background:#e5f3e8;border-radius:6px;color:#166041;font-size:13px;font-weight:600;padding:6px 9px;margin-top:12px}.summary{font-size:14px;line-height:1.55;color:#425b52}.extra{margin:0 18px 18px;font-size:13px;text-decoration:underline}#intro{margin:-8px 0 25px;color:#587069}#family{margin-bottom:10px}#family select{max-width:100%}#status{line-height:1.6}#grid{padding-bottom:32px}
+summary{cursor:pointer;color:#08694f;font-weight:600}details li{margin:10px 0}details{line-height:1.55;font-size:14px}#local{background:#fff;border:1px solid #dce1db;border-radius:14px;padding:16px;margin-bottom:16px}#local .row{margin:0 0 10px}#local select{max-width:100%;flex:auto}#local details{margin-top:12px}#external{display:flex;flex-wrap:wrap;gap:14px}#import{max-width:100%}.orange{background:#c34808;color:white;text-decoration:none;padding:12px 15px;border-radius:9px;font-weight:600}</style>
+<header><b>Immo<span>Search</span></b><small>France · Recherche immobilière</small></header>
+<main>
+<h1>Une maison pour toute la famille</h1>
+<p id="intro">Valréas et ses alentours · Locations dans un rayon de 30 km à vol d’oiseau entre centres de communes.</p>
+<form id="search">
+<label>Projet<select id="mode"><option value="vente">Acheter</option><option value="location" selected>Louer</option></select></label>
+<label>Commune<input id="city" required value="Valréas" maxlength="80" placeholder="Ex. Nantes"></label>
+<label>Type de bien<select id="kind"><option value="">Tous</option><option>Appartement</option><option selected>Maison</option><option>Terrain</option><option>Chambre</option><option>Parking</option></select></label>
+<label>Budget max. (€)<input type="number" min="1" id="budget" placeholder="Sans limite"></label>
+<label>Surface min. (m²)<input type="number" min="0" id="area" placeholder="Toutes"></label>
+<label>Pièces min.<input type="number" min="1" id="rooms" placeholder="Toutes"></label>
+<button id="go">Rechercher</button>
+</form>
+<div id="family" class="row"><select id="focus" aria-label="Sélection familiale"><option value="all">Toutes les maisons</option><option value="best">Jardin ou terrain + étages ou annexe</option><option value="check">Autres pistes familiales</option></select><small>Les distances sont approximatives. Vérifiez le trajet et la disponibilité.</small></div>
+<section id="local">
+ <div class="row">
+  <select id="town" aria-label="Filtrer par commune"><option value="">Toutes les communes</option></select>
+  <select id="portal" aria-label="Filtrer par site"><option value="">Tous les sites</option></select>
+  <a id="lbc" class="orange" target="_blank" rel="noreferrer">Leboncoin ↗</a>
+ </div>
+ <small id="coverage"></small>
+ <details>
+  <summary>Autres sites et import Leboncoin</summary>
+  <p id="external"></p>
+  <p>Leboncoin bloque la collecte automatique. Tu peux enregistrer une page de résultats Leboncoin au format HTML puis l’importer ici. Seules les maisons avec loyer et commune reconnus sont ajoutées dans ce navigateur.</p>
+  <input type="file" id="import" accept=".html,.htm" multiple aria-label="Importer des pages Leboncoin">
+  <button type="button" id="clearImports">Effacer les imports</button>
+  <p id="importStatus" role="status"></p>
+ </details>
+</section>
+<details id="leads"><summary>11 pistes supplémentaires à vérifier sur Zimo et EntreParticuliers</summary><p>Liens proposés par DeepSeek le 16/12/2026. Pages inaccessibles lors du contrôle, hors résultats et filtres. Certaines annonces peuvent avoir expiré ou figurer sur plusieurs sites.</p><ul><li><a target="_blank" rel="noreferrer" href="https://entreparticuliers.com/annonces-immobilieres/maison/location/valreas-84600/maison-de-village-5-pieces-171-m2/ref-22664626">Valréas (84600) — Maison de village 5 pièces, 171 m², 4 chambres — 1 050 €/mois (meublé)</a></li><li><a target="_blank" rel="noreferrer" href="https://entreparticuliers.com/annonces-immobilieres/maison/location/violes-84150/maison-5-pieces-190-m2/ref-22686168">Violès (84150, ~23 km) — Maison 5 pièces, 190 m² — 1 200 €/mois</a></li><li><a target="_blank" rel="noreferrer" href="https://entreparticuliers.com/annonces-immobilieres/maison/location/violes-84150/maison-5-pieces-125-m2/ref-22794879">Violès (84150, ~23 km) — Maison 5 pièces, 125 m² — 1 059 €/mois</a></li><li><a target="_blank" rel="noreferrer" href="https://www.zimo.fr/annonce/maison-de-ville-de-charme-154-m2-avec-terrasse-et-garage/01a1d55f-d7f8-70a9-83d8-f31be93db0a2">Nyons (26110, ~10 km) — Maison de ville de charme 5 pièces, 154 m², terrasse + garage — 1 125 €/mois</a></li><li><a target="_blank" rel="noreferrer" href="https://entreparticuliers.com/annonces-immobilieres/maison/location/taulignan-26770/maison-de-village-5-pieces-150-m2/ref-22728267">Taulignan (26770, ~9 km) — Maison de village 5 pièces, 150 m² — 760 €/mois</a></li><li><a target="_blank" rel="noreferrer" href="https://www.zimo.fr/annonce/location-maison-a-l-annee-vaison-la-romaine/01a101b5-3dfa-7b0d-ae58-25247bf21933">Vaison-la-Romaine (84110, ~16 km) — Maison 5 pièces, 180 m², à l&#x27;année — 1 800 €/mois</a></li><li><a target="_blank" rel="noreferrer" href="https://www.zimo.fr/annonce/maison-renovee-de-124-m2-4-chambres-garage-et-terrasse-suze-la-rousse/01a099dd-2aa5-7544-ae0e-6fe5880248e8">Suze-la-Rousse (26790, ~15 km) — Maison rénovée 5 pièces, 124 m², 4 chambres, garage + terrasse — 1 200 €/mois</a></li><li><a target="_blank" rel="noreferrer" href="https://www.zimo.fr/annonce/maison-5-pieces-134-m2/01a1e74a-9cf9-7b3f-82db-7208d53f2856">Suze-la-Rousse (26790, ~15 km) — Maison 5 pièces, 134 m² — 890 €/mois</a></li><li><a target="_blank" rel="noreferrer" href="https://www.zimo.fr/annonce/loue-grande-maison-quartier-saint-pierre/01a1a4d8-1dfe-772e-9c09-4bc91558820c">Bollène (84500, ~22 km) — Maison individuelle 6 pièces, 130 m² — 1 200 €/mois</a></li><li><a target="_blank" rel="noreferrer" href="https://www.zimo.fr/annonce/maison-t5-a-bollene/01a24213-5496-75fa-8b5e-31d7a75bd210">Bollène (84500, ~22 km) — Maison T5, 6 pièces, 149 m² — 1 200 €/mois</a></li><li><a target="_blank" rel="noreferrer" href="https://www.zimo.fr/annonce/maison-individuelle-pour-4-personnes-meublee-a-louer/01a227ad-b8cd-7899-a403-984a66d7c92c">Vaison-la-Romaine (84110, ~16 km) — Maison individuelle 5 pièces, 100 m², 4 personnes, meublée — 1 200 €/mois</a></li></ul></details>
+<div id="status" role="status"></div>
+<div class="row"><h2 id="count"></h2><select id="sort" aria-label="Trier les annonces"><option value="">Pertinence</option><option value="asc">Prix croissant</option><option value="desc">Prix décroissant</option><option value="distance">Distance</option><option value="size">Plus grande surface</option></select></div>
+<section id="grid"></section>
+<button id="more" hidden>Charger la suite sur ParuVendu</button>
+<footer id="general">Les filtres s’appliquent aux annonces chargées. Green-Acres couvre la première page des ventes. ParuVendu couvre les ventes et les locations. Les prix et disponibilités sont à vérifier auprès des annonceurs.</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id)
+let family=false,listings=[],page=0,mode,city,summary=[]
+const fmt=n=>n.toLocaleString('fr-FR')
+function node(tag,text){const el=document.createElement(tag);el.textContent=text;return el}
+let region,originals=[]
+const storageKey='valreas-lbc-v1'
+function imports(){
+ try{return JSON.parse(localStorage.getItem(storageKey)||'[]')}catch{return []}
+}
+function normalize(s){
+ return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim()
+}
+function portals(){
+ const t=region.towns.find(t=>t.name===$('town').value)
+ const location=t?t.name+'_'+t.code:'Valréas_84600__44.379_4.9973_30000'
+ $('lbc').href='https://www.leboncoin.fr/recherche?'+new URLSearchParams({category:10,real_estate_type:1,locations:location})
+ $('lbc').textContent='Leboncoin · '+(t?t.name:'Valréas + 30 km')+' ↗'
+ const cities=new Set(listings.map(x=>x.place))
+ const checked=region.towns.filter(t=>t.checked.length)
+ $('coverage').textContent=t?
+  t.name+' · '+fmt(t.distance)+' km · '+(t.checked.length?'Pages locales consultées sur '+t.checked.join(', '):'Couverture départementale uniquement'):
+  checked.length+' communes avec une page locale consultée sur '+region.towns.length+' · '+cities.size+' communes avec annonces · Distances à vol d’oiseau'
+ const n=t||region.towns[0],slug=normalize(n.name).replaceAll(' ','-')
+ $('external').replaceChildren()
+ for(const [name,url] of Object.entries({
+  'ParuVendu':'https://www.paruvendu.fr/immobilier/location/maison/'+slug+'-'+n.code+'/',
+  'Bien’ici':'https://www.bienici.com/recherche/location/'+slug+'-'+n.code+'/maison',
+  'Alentoor':'https://www.alentoor.fr/'+slug+'/immobilier/location/maison',
+  'Le Site Immo':'https://www.lesiteimmo.com/louer/maison/'+slug+'-'+n.code,
+  'FNAIM':'https://www.fnaim.fr/liste-annonces-immobilieres/18-location-maison-'+slug+'-'+n.code+'.htm',
+  'Superimmo':'https://www.superimmo.com/location/maison/'+({'26':'rhone-alpes/drome','84':'provence-alpes-cote-d-azur/vaucluse','07':'rhone-alpes/ardeche'}[n.code.slice(0,2)])+'/'+slug+'-'+n.code,
+  'PAP':'https://www.pap.fr/annonce/locations-maison','SeLoger':'https://www.seloger.com/','Jinka':'https://www.jinka.fr/','Gens de Confiance':'https://gensdeconfiance.com/fr/search?category=real_estate_rent'
+ })){
+  const a=node('a',name+' ↗');a.href=url;a.target='_blank';a.rel='noreferrer';$('external').append(a)
+ }
+}
+function refreshLocal(){
+ const added=imports()
+ listings=originals.concat(added)
+ const previous=$('town').value,site=$('portal').value
+ $('town').replaceChildren(new Option('Toutes les communes',''))
+ for(const t of region.towns){
+  const count=listings.filter(x=>x.place===t.name).length
+  $('town').add(new Option(t.name+' · '+fmt(t.distance)+' km ('+count+')',t.name))
+ }
+ $('town').value=previous
+ $('portal').replaceChildren(new Option('Tous les sites',''))
+ for(const name of region.sources.concat(added.length&&!region.sources.includes('Leboncoin')?['Leboncoin']:[]))$('portal').add(new Option(name,name))
+ $('portal').value=site==='Leboncoin'&&!added.length?'':site
+ $('importStatus').textContent=added.length+' annonce(s) Leboncoin enregistrée(s) localement, hors dédoublonnage des autres sites.'
+ portals()
+ render()
+}
+function readLeboncoin(html){
+ // Les fragments de template restent inertes. Aucun contenu importé ne rejoint la page.
+ const template=document.createElement('template')
+ template.innerHTML=html
+ const found=new Map()
+ for(const link of template.content.querySelectorAll('a[href*="/ad/locations/"]')){
+  let url
+  try{url=new URL(link.getAttribute('href'),'https://www.leboncoin.fr')}catch{continue}
+  if(!['www.leboncoin.fr','leboncoin.fr'].includes(url.hostname)||!/^\/ad\/locations\/\d+\/?$/.test(url.pathname))continue
+  const card=link.closest('article,li,[data-qa-id="aditem_container"]')||link
+  const raw=[link.title,...Array.from(card.querySelectorAll('h2,h3,p,span'),el=>el.textContent),card.textContent].join(' ').replace(/\s+/g,' ')
+  const norm=' '+normalize(raw)+' '
+  const t=region.towns.find(t=>norm.includes(' '+normalize(t.name)+' ')&&norm.includes(' '+t.code+' '))
+  const price=raw.match(/(\d{1,3}(?: \d{3})+|\d+)\s*€/),area=raw.match(/(\d+(?:[.,]\d+)?)\s*m[²2]/i),rooms=raw.match(/(\d+)\s*pièces?/i)
+  if(!t||!price||!/(maison|villa|pavillon|\bmas\b|bastide)/i.test(raw))continue
+  const href='https://www.leboncoin.fr'+url.pathname.replace(/\/$/,'')
+  found.set(href,{url:href,place:t.name,distance:t.distance,kind:'Maison',source:'Leboncoin',image:'',area:area?Number(area[1].replace(',','.')):null,price:Number(price[1].replaceAll(' ','')),rooms:rooms?Number(rooms[1]):null,tag:'Import Leboncoin',note:'Vérifier le descriptif et la disponibilité sur Leboncoin.',match:/jardin|terrain/i.test(raw)&&/étage|dépendance|niveaux/i.test(raw),score:0,other:[]})
+ }
+ // Certaines pages sauvegardées ne contiennent que les données de l'application.
+ const state=template.content.querySelector('script#__NEXT_DATA__')
+ if(state?.textContent){
+  try{
+   const payload=JSON.parse(state.textContent)
+   const ads=payload.props?.pageProps?.searchData?.ads||payload.props?.pageProps?.ads||[]
+   for(const ad of ads){
+    const t=region.towns.find(t=>normalize(t.name)===normalize(ad.location?.city||'')&&t.code===String(ad.location?.zipcode))
+    const attr=k=>ad.attributes?.find(a=>a.key===k)
+    const type=attr('real_estate_type')?.value_label||ad.subject||''
+    const price=Number(ad.price?.[0])
+    if(!t||!/^\d+$/.test(String(ad.list_id))||String(ad.category_id)!=='10'||!(price>0)||!/maison|villa|pavillon|bastide|\bmas\b/i.test(type))continue
+    const href='https://www.leboncoin.fr/ad/locations/'+ad.list_id
+    const raw=[ad.subject,ad.body].join(' ')
+    found.set(href,{url:href,place:t.name,distance:t.distance,kind:'Maison',source:'Leboncoin',image:'',area:Number(attr('square')?.value)||null,price,rooms:Number(attr('rooms')?.value)||null,tag:'Import Leboncoin',note:'Vérifier le descriptif et la disponibilité sur Leboncoin.',match:/jardin|terrain/i.test(raw)&&/étage|dépendance|niveaux/i.test(raw),score:0,other:[]})
+   }
+  }catch{ /* Les cartes HTML déjà lues restent utilisables. */ }
+ }
+ return [...found.values()]
+}
+$('import').onchange=async e=>{
+ const saved=new Map(imports().map(x=>[x.url,x]))
+ const size=saved.size
+ try{
+  for(const file of e.target.files){
+   if(file.size>25000000)throw Error()
+   for(const x of readLeboncoin(await file.text()))saved.set(x.url,x)
+  }
+  localStorage.setItem(storageKey,JSON.stringify([...saved.values()]))
+  refreshLocal()
+  if(saved.size===size)$('importStatus').textContent='Aucune nouvelle maison reconnue. Vérifier la page enregistrée, le code postal et le loyer.'
+ }catch{$('importStatus').textContent='Import impossible. Vérifier le format HTML, la taille (25 Mo par fichier) et le stockage local.'}
+ e.target.value=''
+}
+$('clearImports').onclick=()=>{localStorage.removeItem(storageKey);refreshLocal()}
+$('town').onchange=()=>{portals();render()}
+$('portal').onchange=render
+
+function render(){
+ const kind=$('kind').value
+ const matches=listings.filter(x=>{
+  if(family && $('town').value && x.place!==$('town').value)return false
+  if(family && $('portal').value && x.source!==$('portal').value && !x.other.some(o=>o.source===$('portal').value))return false
+  if(family && $('focus').value==='best' && !x.match)return false
+  if(family && $('focus').value==='check' && !(x.score>=75&&x.score<96))return false
+  const type=family?'Maison':/villa|maison|pavillon/i.test(x.kind)?'Maison':/studio|appartement/i.test(x.kind)?'Appartement':/parking|garage/i.test(x.kind)?'Parking':x.kind
+  return (!kind||type.startsWith(kind))&&(!$('budget').value||x.price<=+$('budget').value)&&x.area>=+$('area').value&&x.rooms>=+$('rooms').value
+ })
+ const sort=$('sort').value
+ if(sort)matches.sort((a,b)=>sort==='distance'?(a.distance||0)-(b.distance||0):sort==='size'?b.area-a.area:sort==='asc'?a.price-b.price:b.price-a.price)
+ $('count').textContent=matches.length+' résultat'+(matches.length===1?'':'s')+(family?($('town').value?' à '+$('town').value:' autour de Valréas'):' à '+city)
+ $('grid').replaceChildren()
+ for(const x of matches){
+  const card=node('article',''),a=node('a',''),d=node('div','')
+  a.href=x.url;a.target='_blank';a.rel='noopener noreferrer'
+  if(x.image.startsWith('https://')){
+   const img=new Image();img.loading='lazy';img.alt=x.kind+' · '+x.place;img.onerror=()=>img.remove();img.src=x.image;a.append(img)
+  }
+  d.className='details'
+  d.append(node('strong',fmt(x.price)+' €'+(mode==='location'?' / mois':'')),node('p',[x.kind,x.area&&fmt(x.area)+' m²',x.rooms&&x.rooms+(x.rooms===1?' pièce':' pièces')].filter(Boolean).join(' · ')),node('small',x.place+' · '+x.source+' ↗'))
+  if(family){
+   d.prepend(node('p',x.place+' · '+fmt(x.distance)+' km'))
+   d.querySelector('small').textContent=x.source+' ↗'
+   const badge=node('span',x.tag);badge.className='badge'
+   const note=node('p',x.note);note.className='summary';d.append(badge,note)
+  }
+  a.append(d);card.append(a)
+  for(const other of x.other||[]){
+   const link=node('a','Doublon probable sur '+other.source+' · '+fmt(other.price)+' € ↗');link.className='extra';link.href=other.url;link.target='_blank';link.rel='noreferrer';card.append(link)
+  }
+  $('grid').append(card)
+ }
+ if(!matches.length)$('grid').append(node('p','Aucun bien correspondant parmi les annonces chargées.'))
+}
+async function load(reset){
+ if(reset){
+  city=$('city').value.trim();mode=$('mode').value;page=0;listings=[];summary=[]
+  $('grid').replaceChildren();$('count').textContent='';$('more').hidden=true
+ }
+ $('city').disabled=$('kind').disabled=$('mode').disabled=$('go').disabled=$('more').disabled=true
+ $('status').textContent='Recherche en cours…'
+ try{
+  const localHouse=mode==='location'&&$('kind').value==='Maison'
+  if(localHouse&&!region){
+   const response=await fetch('valreas.json')
+   if(!response.ok)throw Error()
+   region=await response.json()
+  }
+  const requested=localHouse&&region.towns.find(t=>normalize(t.name)===normalize(city.replace(/\s+\d{5}$/,'')))
+  family=Boolean(requested)
+  $('local').hidden=$('leads').hidden=$('family').hidden=$('intro').hidden=!family
+  $('general').hidden=family
+  if(family){
+   const data=region
+   originals=data.items;listings=originals
+   if($('town').options.length===1)refreshLocal()
+   $('town').value=requested.name==='Valréas'?'':requested.name
+   $('status').textContent= listings.length+' fiches après regroupement des doublons probables · '+data.sources.join(', ')+' · Relevé du '+data.date+(data.errors?' · '+Object.entries(data.incomplete).map(([name,n])=>name+' ('+n+' pages non exploitées)').join(', '):'')+'. Les fiches avec une note détaillée ont été examinées le 16/12/2026. Les autres sont classées par mots-clés.'
+   refreshLocal();return
+  }
+  const response=await fetch('/api?'+new URLSearchParams({city,mode,page:page+1}))
+  if(!response.ok)throw Error()
+  const sources=await response.json()
+  const unique=new Map(listings.map(x=>[x.url,x]))
+  for(const s of sources)for(const x of s.items)unique.set(x.url,x)
+  listings=[...unique.values()]
+  if(reset||!sources[0].error)page++
+  if(reset)summary=sources
+  $('status').replaceChildren(listings.length+' annonces chargées · ')
+  for(const s of summary){
+   const link=node('a',s.source+(s.error?' — '+s.error:''))
+   link.href=s.url;link.target='_blank';link.rel='noreferrer';$('status').append(link,'  ')
+  }
+  if(!reset&&sources[0].error)$('status').append(' · Page suivante indisponible, réessayez.')
+  $('more').hidden=page>=99||!(sources[0].more||(!reset&&sources[0].error))
+  render()
+ }catch{$('status').textContent=location.protocol==='https:'?'La recherche directe dans une autre commune fonctionne seulement avec la version locale. La sélection autour de Valréas reste disponible en saisissant Valréas.':'Recherche impossible. Vérifiez la commune et la connexion.'}
+ finally{$('city').disabled=$('kind').disabled=$('mode').disabled=$('go').disabled=$('more').disabled=false}
+}
+$('search').onsubmit=e=>{e.preventDefault();load(true)}
+$('more').onclick=()=>load(false)
+for(const id of ['focus','area','rooms','budget','sort'])$(id).oninput=render
+$('kind').onchange=()=>{if(!$('go').disabled)$('search').requestSubmit()}
+$('mode').onchange=()=>{$('budget').value='';$('search').requestSubmit()}
+load(true)
+</script>
+</html>
